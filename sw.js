@@ -1,8 +1,8 @@
-// Pati Raf PWA Service Worker (v0.4.3)
+// Pati Raf PWA Service Worker (v0.4.4)
 // Persistent dual-cache strategy:
 // - pati-raf-static-v1: WASM, JS loader, icons, manifest (preserved across releases; HTTP 304 revalidation)
 // - pati-raf-archive-v1: game archive pieces (validated by ETag / archive_files.json; unchanged files are NOT re-downloaded)
-const SHELL_CACHE = "pati-raf-shell-v0.4.3";
+const SHELL_CACHE = "pati-raf-shell-v0.4.4";
 const STATIC_CACHE = "pati-raf-static-v1";
 const ARCHIVE_CACHE = "pati-raf-archive-v1";
 const KEEP_CACHES = new Set([SHELL_CACHE, STATIC_CACHE, ARCHIVE_CACHE]);
