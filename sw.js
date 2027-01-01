@@ -1,7 +1,7 @@
-// Pati Raf PWA Service Worker (v0.4.2)
+// Pati Raf PWA Service Worker (v0.4.2.1)
 // Network-first for HTML/archive index so new builds always arrive fresh,
 // with safe cache fallback for fast repeat launches and offline resilience.
-const CACHE_NAME = "pati-raf-v0.4.2";
+const CACHE_NAME = "pati-raf-v0.4.2.1";
 const PRECACHE = [
   "./",
   "./index.html",
