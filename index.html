@@ -9,6 +9,11 @@
 	<!-- The above 5 meta tags *must* come first in the head; any other head content must come *after* these tags -->
 
 	<link rel="preload" as="fetch" crossorigin href="archive/archive_files.json">
+	<link rel="manifest" href="./manifest.webmanifest">
+	<link rel="apple-touch-icon" href="./icon_192.png">
+	<meta name="theme-color" content="#FFF6E8">
+	<meta name="apple-mobile-web-app-title" content="Pati Raf">
+	<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 	<title>Pati Raf 0.4.1</title>
 	<style type='text/css'>
@@ -98,24 +103,42 @@
 	}
 
 	.buttons-background {
-		background-color: #1e2226;
+		background-color: #FFF6E8;
 		width: 100%;
 		height: 42px;
 	}
 
 	body {
-		background-color: #1e2226;
+		background-color: #FFF6E8;
 	}
 
 	.canvas-app-container {
-		background: rgba(36,41,46,1);
-		background: -moz-linear-gradient(-45deg, rgba(36,41,46,1) 0%, rgba(36,41,46,1) 49%, rgba(38,43,49,1) 50%, rgba(38,43,49,1) 100%);
-		background: -webkit-gradient(left top, right bottom, color-stop(0%, rgba(36,41,46,1)), color-stop(49%, rgba(36,41,46,1)), color-stop(50%, rgba(38,43,49,1)), color-stop(100%, rgba(38,43,49,1)));
-		background: -webkit-linear-gradient(-45deg, rgba(36,41,46,1) 0%, rgba(36,41,46,1) 49%, rgba(38,43,49,1) 50%, rgba(38,43,49,1) 100%);
-		background: -o-linear-gradient(-45deg, rgba(36,41,46,1) 0%, rgba(36,41,46,1) 49%, rgba(38,43,49,1) 50%, rgba(38,43,49,1) 100%);
-		background: -ms-linear-gradient(-45deg, rgba(36,41,46,1) 0%, rgba(36,41,46,1) 49%, rgba(38,43,49,1) 50%, rgba(38,43,49,1) 100%);
-		background: linear-gradient(135deg, rgba(36,41,46,1) 0%, rgba(36,41,46,1) 49%, rgba(38,43,49,1) 50%, rgba(38,43,49,1) 100%);
-		filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#24292e', endColorstr='#262b31', GradientType=1 );
+		background: #FFF6E8;
+	}
+
+	#pwa-install-btn {
+		display: none;
+		position: fixed;
+		right: 14px;
+		bottom: 18px;
+		z-index: 9999;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 16px;
+		border: 2px solid #321E14;
+		border-radius: 999px;
+		background: #F4C14E;
+		color: #321E14;
+		font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		font-size: 13px;
+		font-weight: 700;
+		box-shadow: 0 4px 14px rgba(50, 30, 20, 0.25);
+		cursor: pointer;
+	}
+	#pwa-install-btn .pwa-close {
+		margin-left: 4px;
+		opacity: 0.7;
+		font-weight: 700;
 	}
 
 	.canvas-app-canvas {
@@ -168,6 +191,50 @@
 			EngineLoader.load("canvas", "PatiRaf");
 			runningFromFileWarning.parentNode.removeChild(runningFromFileWarning);
 		}
+	</script>
+	<button id="pwa-install-btn" type="button" aria-label="Uygulamayı yükle">
+		<span>Uygulama Olarak Yükle</span>
+		<span class="pwa-close" id="pwa-close-btn">✕</span>
+	</button>
+	<script id='pwa-setup' type='text/javascript'>
+		(function () {
+			if ('serviceWorker' in navigator && !window.location.href.startsWith('file://')) {
+				window.addEventListener('load', function () {
+					navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+				});
+			}
+			var deferredPrompt = null;
+			var btn = document.getElementById('pwa-install-btn');
+			var closeBtn = document.getElementById('pwa-close-btn');
+			var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+			if (isStandalone) return;
+
+			window.addEventListener('beforeinstallprompt', function (e) {
+				e.preventDefault();
+				deferredPrompt = e;
+				if (btn) btn.style.display = 'inline-flex';
+			});
+			window.addEventListener('appinstalled', function () {
+				deferredPrompt = null;
+				if (btn) btn.style.display = 'none';
+			});
+			if (closeBtn) {
+				closeBtn.addEventListener('click', function (ev) {
+					ev.stopPropagation();
+					btn.style.display = 'none';
+				});
+			}
+			if (btn) {
+				btn.addEventListener('click', function () {
+					if (!deferredPrompt) return;
+					btn.style.display = 'none';
+					deferredPrompt.prompt();
+					deferredPrompt.userChoice.finally(function () {
+						deferredPrompt = null;
+					});
+				});
+			}
+		})();
 	</script>
 </body>
 </html>
